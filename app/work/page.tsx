@@ -80,9 +80,6 @@ export default function Work() {
           <Reveal delay={60}>
             <CallAgents />
           </Reveal>
-          <Reveal delay={120}>
-            <VoiceSample />
-          </Reveal>
         </div>
       </section>
 
@@ -152,13 +149,13 @@ export default function Work() {
                           <span key={t}>{t}</span>
                         ))}
                       </span>
-                      {(p.demo || p.casestudy || p.audio || p.voices || p.videos || studyIndex(p.title) >= 0) && (
+                      {(p.demo || p.casestudy || p.voices || p.videos || studyIndex(p.title) >= 0) && (
                         <span className="work-flags">
                           {studyIndex(p.title) >= 0 && <em className="on">Case study</em>}
                           {p.videos?.length && <em className="on">Watch it run</em>}
                           {p.demo && <em>Live demo</em>}
                           {p.casestudy && <em>Case study</em>}
-                          {(p.audio || p.voices?.length) && <em>Sample call</em>}
+                          {p.voices?.length ? <em>Sample call</em> : null}
                         </span>
                       )}
                     </button>
@@ -232,11 +229,6 @@ export default function Work() {
                 <span key={t}>{t}</span>
               ))}
             </div>
-            {open.audio && !open.voices?.length && (
-              <div className="sheet-audio">
-                <VoiceSample />
-              </div>
-            )}
             {open.voices?.map((v) => (
               <div className="sheet-audio" key={v.src}>
                 <VoiceSample {...v} />

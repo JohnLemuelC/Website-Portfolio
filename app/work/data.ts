@@ -14,7 +14,6 @@ export type Project = {
   color: string;
   demo?: string;
   casestudy?: string;
-  audio?: string;
   /** screen recordings of the thing running. paths are under /public. */
   videos?: { src: string; poster?: string; caption?: string }[];
   /** one player per call, each with its own audio and transcript */
@@ -179,7 +178,6 @@ export const projectSections: { label: string; projects: Project[] }[] = [
           { src: `${BASE}/images/projects/sarah-n8n-cadence.webp`, caption: "The n8n cadence behind it: calling window checks, retries, voicemail and SMS fallback." },
         ],
         color: "violet",
-        audio: `${BASE}/audio/ai-receptionist-sample.mp3`,
       },
       {
         title: "Google Analytics AI Agent",

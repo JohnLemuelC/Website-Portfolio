@@ -8,6 +8,8 @@ import FlowCards from "@/components/FlowCards";
 import ContactForm from "@/components/ContactForm";
 import CaseSheet from "@/components/CaseSheet";
 import Reveal from "@/components/Reveal";
+import VoiceSample from "@/components/VoiceSample";
+import { EVERGREEN_URGENT_CALL } from "@/app/work/evergreenCalls";
 import { CASE_STUDIES } from "@/app/work/casestudies";
 import { projectSections } from "@/app/work/data";
 import { BUILD, ABOUT, STACK, DELIVER } from "./content";
@@ -250,6 +252,13 @@ export default function Home() {
                 </div>
               </div>
             </article>
+          </Reveal>
+          {/* the escalation is the half a visitor actually doubts, so the call
+              where it fires sits right under the walkthrough */}
+          <Reveal delay={80}>
+            <div className="alt-feat-call">
+              <VoiceSample {...EVERGREEN_URGENT_CALL} />
+            </div>
           </Reveal>
         </section>
       )}

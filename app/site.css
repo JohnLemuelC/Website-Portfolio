@@ -35,6 +35,13 @@ body:has(.alt) .starfield { display: none; }
 .alt-nav a { color: var(--ink); transition: opacity 0.2s; }
 .alt-nav a:hover { opacity: 0.55; }
 
+/* the urgent call sits under the featured build, held to the text column width
+   so it reads as part of that entry rather than a new section */
+.alt-feat-call {
+  max-width: 62rem;
+  margin: clamp(1.4rem, 3vh, 2.4rem) auto 0;
+}
+
 /* ---------- HERO ---------- */
 .alt-hero {
   position: relative;
