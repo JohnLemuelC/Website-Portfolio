@@ -41,7 +41,14 @@ body:has(.alt) .starfield { display: none; }
   display: flex;
   flex-direction: column;
   min-height: calc(100vh - 5.2rem);
-  padding: 0 clamp(1.2rem, 4vw, 3rem) 1.6rem;
+  /* the AskJohn bar is fixed at bottom:16px and 54px tall, so the hero has to
+     reserve that much or the identity strip sits underneath it */
+  padding: 0 clamp(1.2rem, 4vw, 3rem) clamp(5.5rem, 9vh, 7rem);
+}
+/* on a short laptop the hero content runs about four pixels past the fold.
+   80px still clears the 70px the bar occupies, and it buys back the nub. */
+@media (min-width: 861px) and (max-height: 780px) {
+  .alt-hero { padding-bottom: 5rem; }
 }
 .alt-wordmark {
   position: relative;
@@ -165,6 +172,21 @@ body:has(.alt) .starfield { display: none; }
   align-items: center;
   gap: 0.9rem;
 }
+/* In the hero strip the tagline is a kicker under the name, not body copy.
+   The shared .alt-tagline is 26ch wide, which wraps "AI automation specialist
+   · Philippines" onto two lines and makes the block crowd the cards above. */
+.alt-ident .alt-tagline {
+  max-width: none;
+  margin: 0.35rem 0 0;
+  font-size: clamp(0.68rem, 0.82vw, 0.8rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.15em;
+  color: var(--faint);
+}
+@media (min-width: 620px) {
+  .alt-ident .alt-tagline { white-space: nowrap; }
+}
 .alt-avatar {
   width: clamp(44px, 4.4vw, 62px);
   height: clamp(44px, 4.4vw, 62px);
@@ -190,6 +212,9 @@ body:has(.alt) .starfield { display: none; }
   justify-content: space-between;
   gap: 2rem;
   margin-top: auto;
+  /* margin-top:auto alone can collapse to nothing on a short viewport and leave
+     the name sitting on the flow cards, so keep a floor under the gap */
+  padding-top: clamp(1.6rem, 3.6vh, 3.2rem);
 }
 .alt-status {
   display: inline-flex;
@@ -522,7 +547,9 @@ body:has(.alt) .starfield { display: none; }
   gap: 1rem;
   max-width: 1360px;
   margin: 0 auto;
-  padding: 2rem clamp(1.2rem, 4vw, 3rem) 3rem;
+  /* the AskJohn bar floats over the page bottom (54px tall, 16px up), so the
+     last line needs to clear it or 'Back to top' sits under the bar */
+  padding: 2rem clamp(1.2rem, 4vw, 3rem) 5.5rem;
   font-size: 0.74rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1080,6 +1107,76 @@ body:has(.alt) .case-nav button:hover { color: #f3f3f0; }
 
 .sheet-gallery figure { margin: 0; }
 .sheet-gallery figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--faint);
+}
+
+/* ── Featured work ────────────────────────────────────────────────────
+   One build above the Selected work list, with its walkthrough playing in
+   place. Video leads on wide screens and stacks above the copy on narrow. */
+.alt-feat-sec { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+.alt-feat {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(1.8rem, 3.5vw, 3.2rem);
+  align-items: start;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+.alt-feat-media { position: sticky; top: 5.5rem; min-width: 0; }
+.alt-feat-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #000;
+}
+.alt-feat-cap {
+  margin: 0.8rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--faint);
+}
+.alt-feat-copy { min-width: 0; }
+.alt-feat-copy h3 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.alt-feat-copy .alt-entry-desc { margin-top: 1.1rem; }
+.alt-feat-copy .alt-entry-points { grid-template-columns: 1fr; gap: 1rem; margin-top: 1.6rem; }
+.alt-feat-copy .alt-entry-actions { margin: 1.8rem 0 0; }
+
+@media (max-width: 900px) {
+  .alt-feat { grid-template-columns: 1fr; gap: 1.6rem; }
+  .alt-feat-media { position: static; }
+}
+
+/* screen recordings of a build actually running, shown above the stills */
+.sheet-videos {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-bottom: 1.4rem;
+}
+.sheet-videos figure { margin: 0; }
+.sheet-videos video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #000;
+}
+.sheet-videos figcaption {
   margin-top: 0.5rem;
   font-size: 0.8rem;
   line-height: 1.5;

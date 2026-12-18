@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-const PEAKS = [
+export type ScriptLine = { t: number; who: "agent" | "caller"; text: string };
+
+const DEFAULT_PEAKS = [
   0.84, 0.81, 0.92, 0.82, 0.74, 0.77, 0.76, 0.74, 0.69, 0.75, 0.83, 0.43, 0.84, 0.71, 0.94, 0.74,
   0.78, 0.87, 0.67, 0.41, 0.75, 0.54, 0.1, 0.69, 0.77, 0.89, 0.95, 0.86, 0.18, 0.86, 0.77, 0.61,
   0.74, 0.73, 0.98, 0.83, 0.65, 0.67, 0.93, 0.75, 0.17, 0.71, 0.69, 0.93, 0.44, 0.99, 0.82, 0.69,
@@ -12,19 +14,19 @@ const PEAKS = [
   0.94, 0.79, 0.79, 0.86, 0.65, 0.11, 0.82, 0.12,
 ];
 
-const TRANSCRIPT = [
+const DEFAULT_TRANSCRIPT: ScriptLine[] = [
   { t: 0, who: "agent", text: "Hi there, this is Eva calling on a recorded line about the piece of land you reached out to us about. Do you have a quick minute?" },
-  { t: 6.8, who: "seller", text: "Oh yeah, sure. I've got a minute." },
+  { t: 6.8, who: "caller", text: "Oh yeah, sure. I've got a minute." },
   { t: 9.3, who: "agent", text: "Great, thanks. Just to make sure I've got the right property, is this about the 10-acre lot in Marion County, Florida?" },
-  { t: 16.3, who: "seller", text: "Yeah, that's the one." },
+  { t: 16.3, who: "caller", text: "Yeah, that's the one." },
   { t: 18.3, who: "agent", text: "Perfect. And is that owned free and clear, or is there still a loan on it?" },
-  { t: 23.8, who: "seller", text: "No, it's paid off. Owned outright." },
+  { t: 23.8, who: "caller", text: "No, it's paid off. Owned outright." },
   { t: 27.1, who: "agent", text: "Good to know. Do you have a rough number in mind for what you'd want to get for it?" },
-  { t: 31.1, who: "seller", text: "I was hoping for somewhere around 40,000." },
+  { t: 31.1, who: "caller", text: "I was hoping for somewhere around 40,000." },
   { t: 34.4, who: "agent", text: "Okay, that helps. Here's what I'd suggest. Let me set you up with one of our land specialists for a quick call to go over a cash offer. I've got tomorrow at 2pm or Thursday morning at 10. Which works better for you?" },
-  { t: 47.6, who: "seller", text: "Tomorrow at 2 is good." },
+  { t: 47.6, who: "caller", text: "Tomorrow at 2 is good." },
   { t: 49.6, who: "agent", text: "You're all set for tomorrow at 2pm. A specialist will give you a call then to walk through your offer. Thanks for your time, and talk soon." },
-  { t: 58.1, who: "seller", text: "Sounds good, thanks." },
+  { t: 58.1, who: "caller", text: "Sounds good, thanks." },
 ];
 
 const fmt = (s: number) => {
@@ -32,7 +34,30 @@ const fmt = (s: number) => {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 };
 
-export default function VoiceSample() {
+export type VoiceSampleProps = {
+  /** path under /public, e.g. "/audio/evergreen-sample-call.mp3" */
+  src?: string;
+  transcript?: ScriptLine[];
+  /** normalised 0..1 waveform buckets */
+  peaks?: number[];
+  tag?: string;
+  meta?: string;
+  caption?: string;
+  disclaimer?: string;
+  /** label for the non-agent speaker */
+  callerLabel?: string;
+};
+
+export default function VoiceSample({
+  src = "/audio/ai-receptionist-sample.mp3",
+  transcript = DEFAULT_TRANSCRIPT,
+  peaks = DEFAULT_PEAKS,
+  tag = "Demo recording",
+  meta = "Outbound seller qualification · Retell AI",
+  caption = "The agent verifies the property, checks whether it is owned outright, asks what the seller wants for it, and books the callback. No human on the line.",
+  disclaimer = "This is a demo recording, not a real customer call, and it runs a cut-down version of the agent. The live agents handle interruptions, objections and far more of the conversation than this shows. Call the numbers above to hear the full thing.",
+  callerLabel = "Seller",
+}: VoiceSampleProps = {}) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -63,7 +88,7 @@ export default function VoiceSample() {
       audio.removeEventListener("pause", onPause);
       audio.removeEventListener("ended", onEnded);
     };
-  }, []);
+  }, [src]);
 
   const toggle = () => {
     const audio = audioRef.current;
@@ -81,13 +106,13 @@ export default function VoiceSample() {
   };
 
   const ratio = duration ? time / duration : 0;
-  const active = TRANSCRIPT.reduce((acc, line, i) => (time >= line.t ? i : acc), -1);
+  const active = transcript.reduce((acc, line, i) => (time >= line.t ? i : acc), -1);
 
   return (
     <div className="vs">
       <div className="vs-head">
-        <span className="vs-tag">Demo recording</span>
-        <span className="vs-meta">Outbound seller qualification · Retell AI</span>
+        <span className="vs-tag">{tag}</span>
+        <span className="vs-meta">{meta}</span>
       </div>
 
       <div className="vs-player">
@@ -125,8 +150,8 @@ export default function VoiceSample() {
             e.preventDefault();
           }}
         >
-          {PEAKS.map((p, i) => (
-            <span key={i} className={`vs-bar${i / PEAKS.length <= ratio ? " on" : ""}`} style={{ height: `${Math.round(p * 100)}%` }} />
+          {peaks.map((p, i) => (
+            <span key={i} className={`vs-bar${i / peaks.length <= ratio ? " on" : ""}`} style={{ height: `${Math.round(p * 100)}%` }} />
           ))}
         </div>
 
@@ -135,15 +160,8 @@ export default function VoiceSample() {
         </span>
       </div>
 
-      <p className="vs-caption">
-        The agent verifies the property, checks whether it is owned outright, asks what the seller wants for it, and books
-        the callback. No human on the line.
-      </p>
-      <p className="vs-disclaimer">
-        This is a demo recording, not a real customer call, and it runs a cut-down version of the agent. The live agents
-        handle interruptions, objections and far more of the conversation than this shows. Call the numbers above to hear
-        the full thing.
-      </p>
+      <p className="vs-caption">{caption}</p>
+      {disclaimer && <p className="vs-disclaimer">{disclaimer}</p>}
 
       <button className="vs-toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         {open ? "Hide transcript" : "Show transcript"}
@@ -151,10 +169,10 @@ export default function VoiceSample() {
 
       {open && (
         <ol className="vs-script">
-          {TRANSCRIPT.map((line, i) => (
-            <li key={line.t} className={`${line.who}${i === active ? " active" : ""}`}>
+          {transcript.map((line, i) => (
+            <li key={line.t} className={`${line.who === "agent" ? "agent" : "seller"}${i === active ? " active" : ""}`}>
               <button onClick={() => seek(line.t)} aria-label={`Play from ${fmt(line.t)}`}>
-                <span className="vs-who">{line.who === "agent" ? "AI" : "Seller"}</span>
+                <span className="vs-who">{line.who === "agent" ? "AI" : callerLabel}</span>
                 <span>{line.text}</span>
               </button>
             </li>
@@ -162,7 +180,7 @@ export default function VoiceSample() {
         </ol>
       )}
 
-      <audio ref={audioRef} src={`${BASE}/audio/ai-receptionist-sample.mp3`} preload="metadata" />
+      <audio ref={audioRef} src={`${BASE}${src}`} preload="metadata" />
     </div>
   );
 }

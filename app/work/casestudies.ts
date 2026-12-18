@@ -21,6 +21,40 @@ export type CaseStudy = {
 
 export const CASE_STUDIES: CaseStudy[] = [
   {
+    key: "Evergreen Backup Receptionist",
+    thumb: "/images/projects/evergreen-vapi.webp",
+    kicker: "Trial build · AI phone receptionist",
+    client: "Evergreen Waste & Recycling Corp, Fort Lauderdale",
+    platform: "Inbound phone, landing in GoHighLevel",
+    role: "Design and build, end to end",
+    stack: "Vapi, Claude Sonnet 4.6, Soniox v6, n8n, GoHighLevel API",
+    scale: "11 extracted fields · 4 qualification outcomes · lead in the CRM about a second after hang-up",
+    summary:
+      "A phone receptionist that picks up when the team can't, handles the call the way a front-desk person would, and leaves a complete qualified lead in the CRM instead of a voicemail nobody plays back.",
+    challenge: [
+      "Evergreen rent roll-off dumpsters across three South Florida counties. The crews are on trucks and the office is small, so when the phone goes while someone is already on it, the call goes to voicemail. In this trade a caller who hits voicemail does not leave a message. They ring the next company on the search results, and that job is gone before anyone knows it existed.",
+      "An answering service was not the fix either. The caller wants to know what a 30 yard costs, whether their zip is covered, and whether it can arrive Monday. A script reader who has to take a message and pass it on adds a step without removing one.",
+    ],
+    built: [
+      "A voice agent on Vapi, reasoning on Claude Sonnet 4.6, that answers as Evergreen, says up front that it is an automated assistant and that the call may be recorded, then runs the call like a receptionist: work out the service, answer what it can, capture what the team needs, and tell the caller what happens next.",
+      "It captures eleven fields off a natural conversation, with no form-reading: name, callback number, service, city, zip, dumpster size, job details, timeline, a qualification, an urgency flag and a plain-language summary. Then it grades the call into one of four outcomes, Quote, Booking, Follow-up or Not a fit, before it hangs up.",
+      "An n8n workflow catches the call-ended webhook, reshapes the extracted fields into GoHighLevel's schema, and posts them. On the CRM side, two workflows take over: one creates the contact and logs the call, the other watches the urgency flag and alerts the team the moment one comes back Emergency.",
+      "The whole handoff takes about a second after the caller hangs up. The contact arrives with its custom fields set, an AI summary note attached, and an opportunity already sitting in the right pipeline stage. Nobody types anything.",
+    ],
+    features: [
+      { name: "Quotes only what is published", body: "Dumpster ranges are on Evergreen's site, so the agent gives them. Junk removal, demolition, compactor and grapple are not, so it takes the details and routes to a callback rather than guessing." },
+      { name: "Four outcomes, decided on the call", body: "Quote, Booking, Follow-up or Not a fit. The opportunity lands in the matching pipeline stage, so the morning list is already triaged." },
+      { name: "Escalation with a live transfer", body: "An upset caller, a problem with an existing order, or anyone who insists on a person gets marked Emergency, and the agent can hand the live call to the team mid-conversation." },
+      { name: "Service area check", body: "It asks for the zip every time and checks it against the three counties, so an out-of-area caller is told honestly instead of being booked and cancelled later." },
+      { name: "Permits mentioned, never ruled on", body: "Driveway placement usually needs no permit, street usually does, and it varies by city. The agent raises it and leaves the ruling to a human." },
+      { name: "Reads the details back", body: "Before ending the call it repeats the number and the key details, which is where wrong digits get caught rather than at callback time." },
+    ],
+    hardPart:
+      "A voice agent's real failure mode is not silence, it is confident invention. Ask a general-purpose model what junk removal costs and it will produce a plausible number, and a plausible number said out loud on a recorded line is a price the customer believes they were quoted. So the agent's knowledge is split by what Evergreen actually publishes. Dumpster sizes have public starting ranges, so it quotes those and says the written quote confirms the exact figure once weight, rental length and placement are known. Junk removal, demolition, compactor and grapple have no published pricing, so the rule is absolute: take the details, give no number. Permits work the same way, mentioned but never ruled on, because permit rules vary by city and a wrong answer costs the customer a fine. Deciding per topic what the agent may assert, rather than trusting it to be careful in general, is most of the work in making one of these safe to put on a real phone line.",
+    result:
+      "Both paths were run end to end against the live system and verified in the CRM, not mocked up. The quote call produced a complete contact with Lead Qualification set to Quote, an AI summary note, and an opportunity created by the workflow sitting in Quote Requested. The escalation call produced an Emergency-flagged contact, routed the opportunity to Needs Follow-up, emailed the team, and fired the live transfer, all inside 70 seconds. This was built as a trial on dummy callers, so going live needs three things and no rebuild: the Twilio number pointed at the agent, Evergreen's confirmed hours, and the real dispatch number dropped into the transfer config.",
+  },
+  {
     key: "Housing Portal + Zoho CRM Sync",
     thumb: "/images/projects/housing-portal.webp",
     kicker: "Client project · Portal and CRM integration",

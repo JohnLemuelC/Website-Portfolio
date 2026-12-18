@@ -1,3 +1,6 @@
+import type { VoiceSampleProps } from "@/components/VoiceSample";
+import { EVERGREEN_QUOTE_CALL, EVERGREEN_URGENT_CALL } from "./evergreenCalls";
+
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export type Project = {
@@ -12,6 +15,10 @@ export type Project = {
   demo?: string;
   casestudy?: string;
   audio?: string;
+  /** screen recordings of the thing running. paths are under /public. */
+  videos?: { src: string; poster?: string; caption?: string }[];
+  /** one player per call, each with its own audio and transcript */
+  voices?: VoiceSampleProps[];
 };
 
 export const projectSections: { label: string; projects: Project[] }[] = [
@@ -97,6 +104,24 @@ export const projectSections: { label: string; projects: Project[] }[] = [
   {
     label: "AI Agents",
     projects: [
+      {
+        title: "Evergreen Backup Receptionist",
+        desc: "An AI phone receptionist for a Florida dumpster rental company. Answers when the team can't, qualifies the caller, escalates anything urgent to a live person, and drops a complete lead into GoHighLevel about a second after the caller hangs up.",
+        scale: "Vapi on Claude Sonnet 4.6 · 11 extracted fields · 2 verified calls",
+        tags: ["Vapi", "Claude Sonnet 4.6", "n8n", "GoHighLevel", "Voice AI"],
+        img: `${BASE}/images/projects/evergreen-vapi.webp`,
+        videos: [
+          { src: "/video/evergreen-walkthrough.mp4", poster: `${BASE}/images/projects/evergreen-poster.webp`, caption: "Full walkthrough, 6 min. A call placed end to end, the fields coming out of it, and the lead landing in the CRM." },
+          { src: "/video/evergreen-urgent.mp4", poster: `${BASE}/images/projects/evergreen-urgent-poster.webp`, caption: "The escalation path, 2 min. Upset caller, live transfer, emergency alert, and the contact landing flagged Emergency." },
+        ],
+        images: [
+          { src: `${BASE}/images/projects/evergreen-ghl-workflow.webp`, caption: "GoHighLevel side: the inbound webhook creates the contact and logs the call against it." },
+          { src: `${BASE}/images/projects/evergreen-urgent-workflow.webp`, caption: "The urgent branch. If Call Urgency comes back Emergency the team is notified immediately instead of the lead waiting in a queue." },
+          { src: `${BASE}/images/projects/evergreen-ghl-opportunity.webp`, caption: "The payoff. An opportunity created by the workflow, not a person: right pipeline, already in Quote Requested, source tagged Backup Receptionist." },
+        ],
+        voices: [EVERGREEN_QUOTE_CALL, EVERGREEN_URGENT_CALL],
+        color: "emerald",
+      },
       {
         title: "Google Ads MCP Server",
         desc: "Open-source MCP server enabling Claude/ChatGPT to query and manage Google Ads natively.",

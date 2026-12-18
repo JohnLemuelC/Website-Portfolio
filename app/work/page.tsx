@@ -152,12 +152,13 @@ export default function Work() {
                           <span key={t}>{t}</span>
                         ))}
                       </span>
-                      {(p.demo || p.casestudy || p.audio || studyIndex(p.title) >= 0) && (
+                      {(p.demo || p.casestudy || p.audio || p.voices || p.videos || studyIndex(p.title) >= 0) && (
                         <span className="work-flags">
                           {studyIndex(p.title) >= 0 && <em className="on">Case study</em>}
+                          {p.videos?.length && <em className="on">Watch it run</em>}
                           {p.demo && <em>Live demo</em>}
                           {p.casestudy && <em>Case study</em>}
-                          {p.audio && <em>Sample call</em>}
+                          {(p.audio || p.voices?.length) && <em>Sample call</em>}
                         </span>
                       )}
                     </button>
@@ -190,6 +191,24 @@ export default function Work() {
             <button className="sheet-close" onClick={() => setOpen(null)} aria-label="Close">
               ×
             </button>
+            {/* a recording of the thing running beats a screenshot of it, so it goes first */}
+            {open.videos?.length ? (
+              <div className="sheet-videos">
+                {open.videos.map((v) => (
+                  <figure key={v.src}>
+                    <video
+                      src={`${BASE}${v.src}`}
+                      poster={v.poster}
+                      controls
+                      preload="none"
+                      playsInline
+                      aria-label={v.caption || `${open.title} walkthrough`}
+                    />
+                    {v.caption && <figcaption>{v.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            ) : null}
             {(open.images?.length ?? 0) > 1 ? (
               <div className="sheet-gallery">
                 {open.images!.map((item) => {
@@ -203,7 +222,7 @@ export default function Work() {
                   );
                 })}
               </div>
-            ) : (
+            ) : open.videos?.length ? null : (
               <img className="sheet-shot" src={open.img} alt="" />
             )}
             <h3>{open.title}</h3>
@@ -213,11 +232,16 @@ export default function Work() {
                 <span key={t}>{t}</span>
               ))}
             </div>
-            {open.audio && (
+            {open.audio && !open.voices?.length && (
               <div className="sheet-audio">
                 <VoiceSample />
               </div>
             )}
+            {open.voices?.map((v) => (
+              <div className="sheet-audio" key={v.src}>
+                <VoiceSample {...v} />
+              </div>
+            ))}
             {(open.demo || open.casestudy || studyIndex(open.title) >= 0) && (
               <div className="sheet-actions">
                 {studyIndex(open.title) >= 0 && (

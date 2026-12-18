@@ -17,6 +17,16 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const PROJECT_COUNT = projectSections.reduce((n, s) => n + s.projects.length, 0);
 const WHATSAPP = "https://wa.me/639761172117";
 
+/**
+ * One build gets the top slot with its walkthrough playing in place, because a
+ * recording of the thing running argues better than a screenshot of it. It is
+ * pulled out of the Selected work list below so it is not listed twice.
+ */
+const FEATURED_KEY = "Evergreen Backup Receptionist";
+const FEATURED_INDEX = CASE_STUDIES.findIndex((c) => c.key === FEATURED_KEY);
+const FEATURED = FEATURED_INDEX >= 0 ? CASE_STUDIES[FEATURED_INDEX] : null;
+const REST = CASE_STUDIES.map((c, i) => ({ c, i })).filter(({ c }) => c.key !== FEATURED_KEY);
+
 const NAV = [
   { label: "About", href: "#about" },
   { label: "Services", href: "#services" },
@@ -197,12 +207,59 @@ export default function Home() {
         </div>
       </section>
 
+      {/* FEATURED, one build with the recording playing in place */}
+      {FEATURED && (
+        <section id="featured" className="alt-sec alt-feat-sec">
+          <h2 className="alt-big alt-left">Featured work</h2>
+          <p className="alt-sub">Watch one run end to end, rather than take my word for it.</p>
+          <Reveal>
+            <article className="alt-feat">
+              <div className="alt-feat-media">
+                <video
+                  src={`${BASE}/video/evergreen-walkthrough.mp4`}
+                  poster={`${BASE}/images/projects/evergreen-poster.webp`}
+                  controls
+                  preload="none"
+                  playsInline
+                  aria-label={`${FEATURED.key} walkthrough`}
+                />
+                <p className="alt-feat-cap">
+                  Six minutes: a call placed end to end, the fields pulled out of it, and the lead landing in the CRM.
+                </p>
+              </div>
+              <div className="alt-feat-copy">
+                <p className="alt-entry-kicker">{FEATURED.kicker}</p>
+                <h3>{FEATURED.key}</h3>
+                {FEATURED.scale && <p className="alt-entry-scale">{FEATURED.scale}</p>}
+                <p className="alt-entry-desc">{FEATURED.summary}</p>
+                <ul className="alt-entry-points">
+                  {FEATURED.features.slice(0, 3).map((f) => (
+                    <li key={f.name}>
+                      <b>{f.name}</b>
+                      {f.body}
+                    </li>
+                  ))}
+                </ul>
+                <div className="alt-entry-actions">
+                  <button className="alt-pill sm" onClick={() => setStudy(FEATURED_INDEX)}>
+                    Case study <Arrow />
+                  </button>
+                  <a className="alt-pill sm" href={`${BASE}/work/`}>
+                    Hear both calls <Arrow />
+                  </a>
+                </div>
+              </div>
+            </article>
+          </Reveal>
+        </section>
+      )}
+
       {/* WORK */}
       <section id="work" className="alt-sec">
         <h2 className="alt-big alt-left">Selected work</h2>
         <p className="alt-sub">Live systems in use today. On client systems, names are withheld.</p>
         <div className="alt-work">
-          {CASE_STUDIES.map((c, i) => (
+          {REST.map(({ c, i }, n) => (
             <Reveal key={c.key}>
               <article className="alt-entry">
                 {c.thumb && (
@@ -213,7 +270,7 @@ export default function Home() {
                     </span>
                   </button>
                 )}
-                <span className="alt-num">{String(i + 1).padStart(2, "0")}</span>
+                <span className="alt-num">{String(n + 1).padStart(2, "0")}</span>
                 <p className="alt-entry-kicker">{c.kicker}</p>
                 <h3>{c.key}</h3>
                 {c.scale && <p className="alt-entry-scale">{c.scale}</p>}
